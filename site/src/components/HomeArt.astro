@@ -1,24 +1,16 @@
 ---
 /**
- * One of the home page's pen-and-ink drawings (src/assets/home/). The files hold class names, not
- * colors: home.css draws them from Staple's tokens, so they follow the site theme and forced
- * colors. Always decorative: the text next to a drawing says the same thing.
+ * One of the home page's line drawings (src/lib/isometric.mjs), in the page's ink. `keys` draws a
+ * row of key caps, named for screen readers, since the text doesn't list them; without it, the
+ * drawing is the select in four layers, which is decorative: its labels are the list beside it.
  */
-const files = import.meta.glob<string>('../assets/home/*.svg', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
+import { keyCaps, selectLayers } from '../lib/isometric.mjs';
 
 interface Props {
-  name: 'assembly' | 'frameworks' | 'keyboard' | 'themes';
+  keys?: string[];
 }
 
-const { name } = Astro.props;
-const svg = files[`../assets/home/${name}.svg`];
-if (!svg) throw new Error(`No home page drawing named "${name}"`);
+const { keys } = Astro.props;
 ---
 
-<Fragment
-  set:html={svg.replace('<svg ', '<svg class="docs-art" aria-hidden="true" focusable="false" ')}
-/>
+<Fragment set:html={keys ? keyCaps(keys) : selectLayers()} />

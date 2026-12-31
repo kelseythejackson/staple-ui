@@ -1,92 +1,239 @@
 ---
 /**
- * The home page below its hero: where to go next, what the library does for you, and the
- * project's links. Each band is as wide as the window; its contents line up with the hero's.
+ * The home page below its hero, in one ruled sheet: components to try, the theme the visitor has
+ * made and what it leaves alone, what stays the same, and how to install.
+ *
+ * The CDN snippet's lines are too long for most screens, so the box scrolls sideways; it and the
+ * theme's CSS are named Tab stops, since Safari doesn't make scrolling boxes focusable itself.
  */
 import { withBase } from '../lib/base.mjs';
 import { repository } from '../data/nav.mjs';
-import { release } from '../data/release.mjs';
+import { cdnSnippet, release } from '../data/release.mjs';
+import { defaultRadius, inks, themeCss } from '../data/inks.mjs';
 import HomeArt from './HomeArt.astro';
 
-const next = [
+const css = themeCss(inks[0], 'light', defaultRadius);
+
+const layers = [
+  { title: 'Your look', text: 'Color, corners, and spacing come from tokens you set.' },
+  { title: 'The keys', text: 'Arrows, Home, End, Enter, Escape, and typing to find an option.' },
+  { title: 'The meaning', text: 'Name, role, and state, given to the browser for you.' },
+  { title: 'One element', text: 'You write a single tag. It submits with your form.' },
+];
+
+const facts = [
   {
-    title: 'Getting started guide',
-    href: '/get-started/',
-    text: 'Build your first page, with the CDN or npm.',
+    title: 'Native first',
+    text: 'If HTML has the element, Staple uses it and adds what it lacks.',
   },
   {
-    title: 'Theming',
-    href: '/theming/guide/',
-    text: 'Customize color, corners, and motion.',
+    title: 'Any framework',
+    text: 'Plain HTML, React, Vue, Angular, Svelte, Solid, and Preact.',
   },
   {
-    title: 'Accessibility',
-    href: '/accessibility/',
-    text: 'Review keyboard and screen reader support.',
+    title: 'Real form controls',
+    text: 'They submit, validate, and reset inside a native form.',
+  },
+  { title: 'Tested in three engines', text: 'Chromium, Firefox, and WebKit.' },
+  {
+    title: 'Targets WCAG 2.2 AA',
+    text: 'Keys and screen reader testing status are listed for each component.',
+  },
+  {
+    title: 'Limits written down',
+    text: 'For example, components render in the browser, not on the server.',
   },
 ];
 
-const features = [
-  {
-    art: 'frameworks',
-    title: 'Plain HTML or any framework',
-    text: 'Use native custom elements in plain HTML or alongside your framework.',
-  },
-  {
-    art: 'keyboard',
-    title: 'Keyboard and screen readers',
-    text: 'Components follow WAI-ARIA patterns. The docs list supported keys and screen reader testing status.',
-  },
-  {
-    art: 'themes',
-    title: 'Token-based light and dark themes',
-    text: 'Customize color, corners, and motion, and switch to dark mode with one attribute.',
-  },
-] as const;
+const countries = [
+  'Argentina',
+  'Australia',
+  'Brazil',
+  'Canada',
+  'Japan',
+  'New Zealand',
+  'Norway',
+  'United Kingdom',
+  'United States',
+];
 ---
 
-<div class="docs-home not-content">
-  <section class="docs-band docs-band--next" aria-labelledby="get-started">
-    <h2 id="get-started">Get started</h2>
-    <ul class="docs-home__next" role="list">
-      {
-        next.map((n) => (
-          <li>
-            <a href={withBase(n.href)}>
-              {n.title} <span aria-hidden="true">↗</span>
-            </a>
-            <p>{n.text}</p>
-          </li>
-        ))
-      }
-    </ul>
+<div class="docs-sheet docs-home not-content">
+  <div class="docs-bench">
+    <section class="docs-bench__wide" aria-labelledby="try-tabs">
+      <div class="docs-bench__head">
+        <div>
+          <h2 id="try-tabs">Tabs</h2>
+          <p>Arrow keys move between tabs, and Tab goes on to the content.</p>
+        </div>
+        <HomeArt keys={['→', '←', 'Home']} />
+      </div>
+      <sta-tabs label="Order 1042">
+        <sta-tab slot="tab">Summary</sta-tab>
+        <sta-tab slot="tab" selected>Items</sta-tab>
+        <sta-tab slot="tab">Delivery</sta-tab>
+        <sta-tab-panel><p>3 items, $125.00 with free delivery.</p></sta-tab-panel>
+        <sta-tab-panel>
+          <ul class="docs-lines" role="list">
+            <li><span>Rain jacket</span> <span>$89.00</span></li>
+            <li><span>Wool socks</span> <span>$14.00</span></li>
+            <li><span>Water bottle</span> <span>$22.00</span></li>
+          </ul>
+        </sta-tab-panel>
+        <sta-tab-panel><p>Arrives Thursday by standard post.</p></sta-tab-panel>
+      </sta-tabs>
+    </section>
+
+    <section aria-labelledby="try-switch">
+      <div class="docs-bench__head">
+        <div>
+          <h2 id="try-switch">Switch</h2>
+          <p>On or off, and the change takes effect at once.</p>
+        </div>
+        <HomeArt keys={['Space', 'Enter']} />
+      </div>
+      <div class="docs-bench__stack">
+        <sta-switch checked label="Wi-Fi"></sta-switch>
+        <sta-switch label="Bluetooth"></sta-switch>
+        <sta-switch checked label="Location services"></sta-switch>
+      </div>
+    </section>
+
+    <section aria-labelledby="try-combobox">
+      <div class="docs-bench__head">
+        <div>
+          <h2 id="try-combobox">Combobox</h2>
+          <p>Type to narrow a long list.</p>
+        </div>
+        <HomeArt keys={['A to Z', '↓']} />
+      </div>
+      <sta-combobox label="Country" hint="Try “new”.">
+        {countries.map((country) => <sta-option>{country}</sta-option>)}
+      </sta-combobox>
+    </section>
+
+    <section class="docs-bench__wide" aria-labelledby="try-steps">
+      <div class="docs-bench__head">
+        <div>
+          <h2 id="try-steps">Steps</h2>
+          <p>Where people are in a process, in text as well as color.</p>
+        </div>
+      </div>
+      <sta-steps label="Checkout" current="2">
+        <sta-step>Cart</sta-step>
+        <sta-step>Shipping</sta-step>
+        <sta-step>Payment</sta-step>
+      </sta-steps>
+    </section>
+
+    <section aria-labelledby="try-range">
+      <div class="docs-bench__head">
+        <div>
+          <h2 id="try-range">Multi-Thumb Slider</h2>
+          <p>Both ends of a range in one form control, each with its own name.</p>
+        </div>
+        <HomeArt keys={['→', '←']} />
+      </div>
+      <sta-multi-thumb-slider
+        label="Price per night"
+        max="200"
+        lower-value="40"
+        upper-value="120"
+      ></sta-multi-thumb-slider>
+    </section>
+
+    <section class="docs-bench__wide" aria-labelledby="try-accordion">
+      <div class="docs-bench__head">
+        <div>
+          <h2 id="try-accordion">Accordion</h2>
+          <p>Headings stay headings, so people can jump between them.</p>
+        </div>
+        <HomeArt keys={['Enter', 'Space']} />
+      </div>
+      <sta-accordion heading-level="3">
+        <sta-accordion-item open>
+          <span slot="summary">How long does shipping take?</span>
+          <p>Orders ship in 2–3 working days.</p>
+        </sta-accordion-item>
+        <sta-accordion-item>
+          <span slot="summary">Can I return an item?</span>
+          <p>Yes, free of charge within 30 days.</p>
+        </sta-accordion-item>
+      </sta-accordion>
+    </section>
+  </div>
+
+  <section class="docs-theme" aria-labelledby="whole-theme">
+    <div class="docs-theme__code">
+      <h2 id="whole-theme">The whole theme, in one rule</h2>
+      <p>
+        Your look is the top layer. Change it, and the keys and meaning underneath stay as they are.
+      </p>
+      <pre
+        class="docs-snippet"
+        tabindex="0"
+        role="region"
+        aria-label="Your theme CSS"><code data-theme-css>{css}</code></pre>
+      <sta-copy-button value={css} data-theme-copy>Copy theme</sta-copy-button>
+      <a href={withBase('/theming/guide/')}>Read the theming guide</a>
+    </div>
+    <div class="docs-layers">
+      <HomeArt />
+      <ol role="list">
+        {
+          layers.map((layer) => (
+            <li>
+              <strong>{layer.title}</strong>
+              {layer.text}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </section>
 
-  <section class="docs-band docs-band--features" aria-labelledby="built-right-in">
-    <h2 id="built-right-in">Built right in</h2>
-    <p>Write plain HTML, support keyboard users, and make the look your own.</p>
-    <ul class="docs-home__features" role="list">
+  <section class="docs-facts" aria-labelledby="same">
+    <h2 id="same">What doesn’t change</h2>
+    <dl>
       {
-        features.map((f) => (
-          <li>
-            <HomeArt name={f.art} />
-            <h3>{f.title}</h3>
-            <p>{f.text}</p>
-          </li>
+        facts.map((fact) => (
+          <div>
+            <dt>{fact.title}</dt>
+            <dd>{fact.text}</dd>
+          </div>
         ))
       }
-    </ul>
+    </dl>
+  </section>
+
+  <section class="docs-install" aria-labelledby="install">
+    <div>
+      <h2 id="install">Put it on a page</h2>
+      <p>
+        Paste these two lines into your HTML, then use any component. You can also <a
+          href={withBase('/get-started/#install')}>install with npm</a
+        >.
+      </p>
+    </div>
+    <div>
+      <pre
+        class="docs-snippet"
+        tabindex="0"
+        role="region"
+        aria-label="CDN snippet"><code>{cdnSnippet}</code></pre>
+      <sta-copy-button value={cdnSnippet}>Copy snippet</sta-copy-button>
+    </div>
   </section>
 
   <div class="docs-home__footer">
-    <span class="docs-header__title">Staple</span>
+    <span class="docs-home__mark">Staple</span>
     <nav aria-label="Project">
       <ul role="list">
         <li><a href={withBase('/guides/choosing-a-selection-control/')}>Guides</a></li>
         <li><a href={withBase('/changelog/')}>Changelog</a></li>
         <li><a href={repository}>GitHub</a></li>
-        <li>v{release}</li>
       </ul>
     </nav>
+    <span>Version {release}</span>
   </div>
 </div>

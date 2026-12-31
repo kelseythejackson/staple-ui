@@ -4,20 +4,9 @@
 // sta-copy-button "Copy code" control, in the block's corner, in place of Expressive
 // Code's native copy button.
 import Default from '@astrojs/starlight/components/Head.astro';
-
-const isHome = Boolean(Astro.locals.starlightRoute.entry.data.hero);
 ---
 
 <Default />
-{/* The home page's text is in Inter (home.css); the other pages don't load it. */}
-{
-  isHome && (
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-    />
-  )
-}
 
 <script is:inline>
   // Staple's dark theme follows the site's light/dark toggle (docs/guides/theming.md, "Dark theme").

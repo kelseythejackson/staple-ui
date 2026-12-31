@@ -3,61 +3,97 @@
  * Starlight Hero override. The home page is the only page with a hero title; Starlight's 404 page
  * has a hero without one, and gets a short message with ways back instead.
  *
- * Home: the page's h1 and introduction, the assembly drawing on its dot field, the CDN snippet with a
- * Copy button, and a link to the component index. The fastest way to start comes first, so npm
- * is a link under the snippet.
+ * Home: the page's h1 and introduction, beside a live form whose controls are labeled with the
+ * token values that shape them, and the controls that change those values. The chosen ink and
+ * corner radius apply to the whole page (src/data/inks.mjs): the wordmark, the rules, the
+ * drawings, and every component.
  *
- * The snippet's lines are too long for a narrow screen, so the box scrolls sideways. While it
- * does, it is a named Tab stop, since Safari doesn't make scrolling boxes focusable itself.
+ * The labels are a plain list beside the form until the script has measured the controls; then
+ * each is joined to its control by a line. On a narrow screen they stay a list.
  */
 import { withBase } from '../lib/base.mjs';
 import { ordered } from '../data/components.mjs';
-import { cdnAutoloader, cdnSnippet, cdnTokens } from '../data/release.mjs';
-import HomeArt from './HomeArt.astro';
+import { defaultRadius, inkStyles, inks } from '../data/inks.mjs';
 
 const { title } = Astro.locals.starlightRoute.entry.data.hero ?? {};
+
+// `value` is the custom property the label shows.
+const labels = [
+  { text: 'Edges', value: '--sta-color-border' },
+  { text: 'Field corners', value: '--docs-radius' },
+  { text: 'Checked and primary', value: '--sta-color-action-bg' },
+  { text: 'Button corners', value: '--docs-radius' },
+];
 ---
 
+{title && <style is:inline is:global set:html={inkStyles()} />}
 {
   title ? (
-    <section class="docs-hero not-content" aria-labelledby="_top">
-      <div class="docs-hero__intro">
+    <section class="docs-sheet docs-start not-content" aria-labelledby="_top">
+      <div class="docs-start__intro">
         <h1 id="_top" set:html={title} />
         <p>
-          {ordered.length} components that keep their native semantics, follow{' '}
-          <span class="docs-hero__term">WAI-ARIA</span> patterns, and work in plain HTML or with any framework.
+          {ordered.length} web components for plain HTML and any framework. Pick an ink, and every
+          control and drawing on this page follows.
         </p>
+        <a class="docs-cta" href={withBase('/get-started/')}>
+          Get started
+        </a>
       </div>
 
-      <div class="docs-hero__figure"><HomeArt name="assembly" /></div>
-
-      <div class="docs-hero__start">
-        <div class="docs-snippet">
-          <pre
-            class="docs-snippet__code"
-            data-snippet><code><span>{'<link '}<i>rel</i>=<b>"stylesheet"</b> <i>href</i>=<b>"{cdnTokens}"</b>{'>'}</span>
-<span>{'<script '}<i>type</i>=<b>"module"</b> <i>src</i>=<b>"{cdnAutoloader}"</b>{'></script>'}</span></code></pre>
-          <sta-copy-button value={cdnSnippet} label="Copy CDN snippet">Copy</sta-copy-button>
+      <div class="docs-start__try">
+        <div class="docs-figure" data-figure>
+          <form class="docs-sample" data-sample>
+            <h2>Book a berth</h2>
+            <sta-input name="boat" label="Boat name" value="Sea Otter" data-labeled />
+            <sta-select name="length" label="Length" data-labeled>
+              <sta-option>Up to 8 m</sta-option>
+              <sta-option selected>8 to 12 m</sta-option>
+              <sta-option>Over 12 m</sta-option>
+            </sta-select>
+            <sta-checkbox name="power" checked label="Shore power" data-labeled />
+            <sta-button variant="primary" type="submit" data-labeled>
+              Request berth
+            </sta-button>
+            <p role="status" data-sample-status />
+          </form>
+          <ul class="docs-figure__labels" role="list">
+            {labels.map((label) => (
+              <li>
+                <strong>{label.text}</strong>
+                <code data-token={label.value} />
+              </li>
+            ))}
+          </ul>
         </div>
-        <p class="docs-hero__notes">
-          <span>Paste into your HTML, then use any component.</span>
-          <a href={withBase('/get-started/#install')}>
-            Install with npm <span aria-hidden="true">↗</span>
-          </a>
-        </p>
-      </div>
 
-      <a class="docs-hero__browse" href={withBase('/components/')}>Browse components</a>
+        <div class="docs-tools">
+          <fieldset class="docs-inks">
+            <legend>Ink</legend>
+            {inks.map((ink, i) => (
+              <label style={`--docs-swatch: ${ink.light}; --docs-swatch-dark: ${ink.dark}`}>
+                <input type="radio" name="ink" value={ink.name} checked={i === 0} />
+                <span class="sta-visually-hidden">{ink.label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <sta-slider
+            label="Corner radius (px)"
+            min="0"
+            max="20"
+            value={String(defaultRadius)}
+            data-radius
+          />
+        </div>
+      </div>
     </section>
   ) : (
     <section class="docs-hero not-content" aria-labelledby="_top">
-      <div class="docs-hero__intro">
-        <h1 id="_top">Page not found</h1>
-        <p>
-          The page may have moved. Search for it, or <a href={withBase('/')}>go to the home page</a>.
-        </p>
-      </div>
-      <a class="docs-hero__browse" href={withBase('/components/')}>
+      <h1 id="_top">Page not found</h1>
+      <p>
+        The page may have moved. Search for it, or <a href={withBase('/')}>go to the home page</a>.
+      </p>
+      <a class="docs-cta" href={withBase('/components/')}>
         Browse components
       </a>
     </section>
@@ -65,16 +101,73 @@ const { title } = Astro.locals.starlightRoute.entry.data.hero ?? {};
 }
 
 <script>
-  const code = document.querySelector<HTMLElement>('[data-snippet]');
-  if (code) {
-    new ResizeObserver(() => {
-      if (code.scrollWidth > code.clientWidth) {
-        code.tabIndex = 0;
-        code.setAttribute('role', 'region');
-        code.setAttribute('aria-label', 'CDN snippet');
-      } else {
-        for (const name of ['tabindex', 'role', 'aria-label']) code.removeAttribute(name);
+  import { defaultRadius, inks, themeCss } from '../data/inks.mjs';
+
+  const root = document.documentElement;
+  const figure = document.querySelector<HTMLElement>('[data-figure]');
+  const sample = document.querySelector<HTMLFormElement>('[data-sample]');
+
+  if (figure && sample) {
+    const swatches = [...document.querySelectorAll<HTMLInputElement>('.docs-inks input')];
+    const slider = document.querySelector<HTMLElement & { value?: number }>('[data-radius]')!;
+    const code = document.querySelector<HTMLElement>('[data-theme-css]');
+    const copy = document.querySelector<HTMLElement & { value: string }>('[data-theme-copy]');
+
+    const show = () => {
+      // Undefined until the slider's module has loaded.
+      const radius = slider.value ?? defaultRadius;
+      const name = swatches.find((swatch) => swatch.checked)?.value;
+      const ink = inks.find((entry) => entry.name === name) ?? inks[0];
+      root.dataset.ink = ink.name;
+      root.style.setProperty('--docs-radius', `${radius}px`);
+
+      const styles = getComputedStyle(root);
+      for (const value of figure.querySelectorAll<HTMLElement>('[data-token]')) {
+        value.textContent = styles.getPropertyValue(value.dataset.token!).trim();
       }
-    }).observe(code);
+      const css = themeCss(ink, root.dataset.staTheme === 'dark' ? 'dark' : 'light', radius);
+      if (code) code.textContent = css;
+      if (copy) copy.value = css;
+    };
+
+    for (const swatch of swatches) swatch.addEventListener('change', show);
+    slider.addEventListener('input', show);
+    new MutationObserver(show).observe(root, {
+      attributes: true,
+      attributeFilter: ['data-sta-theme'],
+    });
+    // Browsers can restore the ink and the slider on a reload, after this script has run.
+    window.addEventListener('pageshow', show);
+    show();
+
+    sample.addEventListener('submit', (event) => {
+      event.preventDefault();
+      sample.querySelector('[data-sample-status]')!.textContent = 'Sample form. Nothing was sent.';
+    });
+
+    // Join each label to its control: the line starts just past the control and is level with its
+    // middle, and the text starts past the form.
+    const controls = [...sample.querySelectorAll<HTMLElement>('[data-labeled]')];
+    const labels = [...figure.querySelectorAll<HTMLElement>('.docs-figure__labels li')];
+    const place = () => {
+      const frame = figure.getBoundingClientRect();
+      const edge = sample.getBoundingClientRect().right - frame.left;
+      controls.forEach((control, i) => {
+        // A field's host includes its label, so measure the field itself.
+        const field = control.shadowRoot?.querySelector(
+          control.localName === 'sta-select' ? '[role="combobox"]' : 'input:not([type="checkbox"])',
+        );
+        const box = control.getBoundingClientRect();
+        const target = field?.getBoundingClientRect() ?? box;
+        const end = control.localName === 'sta-select' ? target.right : box.right;
+        const start = end - frame.left + 6;
+        labels[i].style.setProperty('--docs-label-x', `${start}px`);
+        labels[i].style.setProperty('--docs-label-y', `${target.top + target.height / 2 - frame.top}px`);
+        labels[i].style.setProperty('--docs-label-indent', `${edge - start + 26}px`);
+      });
+      figure.toggleAttribute('data-placed', true);
+    };
+    const observer = new ResizeObserver(place);
+    for (const element of [figure, sample, ...controls]) observer.observe(element);
   }
 </script>
