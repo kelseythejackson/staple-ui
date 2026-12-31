@@ -98,6 +98,8 @@ Never use brand colors as component defaults.
 
 - "Staple" in Young Serif 400, with a capital S. The font has one weight, so never bold it.
 - **Colors:** Ink on Paper, or Paper on Ink.
+  - **Exception:** on the docs site's home page the wordmark takes the ink the visitor picks, with the
+    rest of the page. Nowhere else.
 - **Clear space (Proposed):** the height of the "S" on every side.
 - **Minimum size (Proposed):** 20px font size on screen. Below that, use the favicon.
 - **Favicon:** the Young Serif "S", in [`site/public/favicon.svg`](../site/public/favicon.svg). It

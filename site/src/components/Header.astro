@@ -5,8 +5,12 @@
  * sidebar, Sidebar.astro). Below 50rem the links and the picker move into the sidebar's menu, as
  * Starlight does with its own header items.
  *
- * Pages without a sidebar (home, 404): the title and section links at the start, then search, the
- * current release, GitHub, and the theme picker. They have no menu to move into, so below 50rem
+ * Home: a masthead that scrolls with the page, not a fixed bar. The wordmark is large and in the
+ * page's ink (Hero.astro); search and the theme picker, then the links, sit at the inline end, and
+ * go under it on narrow screens.
+ *
+ * The 404 page has no sidebar either: the title and section links at the start, then search, the
+ * current release, GitHub, and the theme picker. It has no menu to move into, so below 50rem
  * search and the picker stay and the section links go; the home page links to every section.
  */
 import { withBase } from '../lib/base.mjs';
@@ -16,7 +20,9 @@ import { currentSection, repository, sections } from '../data/nav.mjs';
 import { release } from '../data/release.mjs';
 
 const current = currentSection(Astro.url.pathname);
-const { hasSidebar } = Astro.locals.starlightRoute;
+const { hasSidebar, entry } = Astro.locals.starlightRoute;
+// The 404 page has a hero without a title.
+const isHome = Boolean(entry.data.hero?.title);
 ---
 
 {
@@ -43,6 +49,30 @@ const { hasSidebar } = Astro.locals.starlightRoute;
       <div class="docs-header__theme">
         <ThemeSelect />
       </div>
+    </div>
+  ) : isHome ? (
+    <div class="docs-sheet docs-masthead">
+      <a class="docs-masthead__mark" href={withBase('/')}>
+        Staple
+      </a>
+      <div class="docs-masthead__tools">
+        <div class="docs-header__search docs-search">
+          <Search />
+        </div>
+        <ThemeSelect />
+      </div>
+      <nav class="docs-masthead__nav" aria-label="Sections">
+        <ul role="list">
+          {sections.map((s) => (
+            <li>
+              <a href={s.href}>{s.label}</a>
+            </li>
+          ))}
+          <li>
+            <a href={repository}>GitHub</a>
+          </li>
+        </ul>
+      </nav>
     </div>
   ) : (
     <div class="docs-header docs-header--wide">
